@@ -1,0 +1,391 @@
+{
+  "total": 38658,
+  "real": 21196,
+  "fake": 17462,
+  "balance": 45.17,
+  "subjects": [
+    {
+      "subject": "politicsNews",
+      "real": 11216,
+      "fake": 0
+    },
+    {
+      "subject": "worldnews",
+      "real": 9980,
+      "fake": 0
+    },
+    {
+      "subject": "News",
+      "real": 0,
+      "fake": 9050
+    },
+    {
+      "subject": "politics",
+      "real": 0,
+      "fake": 6430
+    },
+    {
+      "subject": "US_News",
+      "real": 0,
+      "fake": 783
+    },
+    {
+      "subject": "left-news",
+      "real": 0,
+      "fake": 684
+    },
+    {
+      "subject": "Government News",
+      "real": 0,
+      "fake": 515
+    }
+  ],
+  "length_bins": [
+    0,
+    66,
+    133,
+    200,
+    266,
+    333,
+    400,
+    466,
+    533,
+    600,
+    666,
+    733,
+    800,
+    866,
+    933,
+    1000,
+    1066,
+    1133,
+    1200,
+    1266,
+    1333,
+    1400,
+    1466,
+    1533,
+    1600,
+    1666,
+    1733,
+    1800,
+    1866,
+    1933
+  ],
+  "length_real": [
+    542,
+    4107,
+    1474,
+    1523,
+    1839,
+    2299,
+    2803,
+    1320,
+    980,
+    904,
+    809,
+    641,
+    622,
+    447,
+    317,
+    169,
+    145,
+    87,
+    53,
+    47,
+    15,
+    16,
+    5,
+    8,
+    3,
+    2,
+    2,
+    0,
+    3,
+    14
+  ],
+  "length_fake": [
+    911,
+    637,
+    892,
+    1297,
+    2116,
+    3293,
+    2476,
+    1887,
+    1201,
+    796,
+    507,
+    336,
+    235,
+    184,
+    101,
+    68,
+    69,
+    52,
+    49,
+    45,
+    32,
+    28,
+    25,
+    31,
+    16,
+    15,
+    10,
+    15,
+    12,
+    126
+  ],
+  "avg_words_real": 394.8,
+  "avg_words_fake": 439.6,
+  "top_terms": {
+    "fake": [
+      {
+        "term": "via",
+        "weight": 3.7641
+      },
+      {
+        "term": "read",
+        "weight": 2.6505
+      },
+      {
+        "term": "president trump",
+        "weight": 1.904
+      },
+      {
+        "term": "ap",
+        "weight": 1.247
+      },
+      {
+        "term": "mr",
+        "weight": 1.2303
+      },
+      {
+        "term": "video",
+        "weight": 1.1672
+      },
+      {
+        "term": "feature image",
+        "weight": 1.1181
+      },
+      {
+        "term": "sen",
+        "weight": 1.0582
+      },
+      {
+        "term": "entire story",
+        "weight": 1.0515
+      },
+      {
+        "term": "washington post",
+        "weight": 1.0288
+      },
+      {
+        "term": "gov",
+        "weight": 0.9467
+      },
+      {
+        "term": "daily",
+        "weight": 0.9299
+      },
+      {
+        "term": "com",
+        "weight": 0.9157
+      },
+      {
+        "term": "image",
+        "weight": 0.9067
+      },
+      {
+        "term": "epa",
+        "weight": 0.8931
+      },
+      {
+        "term": "mail",
+        "weight": 0.8701
+      },
+      {
+        "term": "entire",
+        "weight": 0.8256
+      },
+      {
+        "term": "daily mail",
+        "weight": 0.8217
+      },
+      {
+        "term": "reportedly",
+        "weight": 0.8093
+      },
+      {
+        "term": "gop",
+        "weight": 0.8023
+      },
+      {
+        "term": "controversial",
+        "weight": 0.7952
+      },
+      {
+        "term": "image via",
+        "weight": 0.7896
+      },
+      {
+        "term": "morning",
+        "weight": 0.7839
+      },
+      {
+        "term": "feature",
+        "weight": 0.7815
+      },
+      {
+        "term": "liberal",
+        "weight": 0.7424
+      },
+      {
+        "term": "getty",
+        "weight": 0.7422
+      },
+      {
+        "term": "front",
+        "weight": 0.7396
+      },
+      {
+        "term": "begin",
+        "weight": 0.7386
+      },
+      {
+        "term": "nuclear warhead",
+        "weight": 0.7281
+      },
+      {
+        "term": "hillary",
+        "weight": 0.7114
+      }
+    ],
+    "real": [
+      {
+        "term": "london",
+        "weight": -1.1527
+      },
+      {
+        "term": "president donald",
+        "weight": -1.0404
+      },
+      {
+        "term": "washington president",
+        "weight": -0.8995
+      },
+      {
+        "term": "factbox",
+        "weight": -0.8627
+      },
+      {
+        "term": "wednesday",
+        "weight": -0.8284
+      },
+      {
+        "term": "release",
+        "weight": -0.8146
+      },
+      {
+        "term": "nov",
+        "weight": -0.8052
+      },
+      {
+        "term": "paragraph",
+        "weight": -0.8038
+      },
+      {
+        "term": "year",
+        "weight": -0.7786
+      },
+      {
+        "term": "statement",
+        "weight": -0.7557
+      },
+      {
+        "term": "draw",
+        "weight": -0.7356
+      },
+      {
+        "term": "news conference",
+        "weight": -0.7074
+      },
+      {
+        "term": "friday",
+        "weight": -0.7015
+      },
+      {
+        "term": "president barack",
+        "weight": -0.6638
+      },
+      {
+        "term": "name",
+        "weight": -0.6568
+      },
+      {
+        "term": "washington",
+        "weight": -0.6483
+      },
+      {
+        "term": "vatican",
+        "weight": -0.6131
+      },
+      {
+        "term": "target",
+        "weight": -0.6121
+      },
+      {
+        "term": "rome",
+        "weight": -0.6118
+      },
+      {
+        "term": "sex",
+        "weight": -0.6115
+      },
+      {
+        "term": "man",
+        "weight": -0.6072
+      },
+      {
+        "term": "make america",
+        "weight": -0.5997
+      },
+      {
+        "term": "hungary",
+        "weight": -0.5787
+      },
+      {
+        "term": "republican",
+        "weight": -0.5737
+      },
+      {
+        "term": "urge",
+        "weight": -0.5725
+      },
+      {
+        "term": "still",
+        "weight": -0.5699
+      },
+      {
+        "term": "democrat hillary",
+        "weight": -0.5663
+      },
+      {
+        "term": "photographer",
+        "weight": -0.5645
+      },
+      {
+        "term": "whose",
+        "weight": -0.5636
+      },
+      {
+        "term": "executive",
+        "weight": -0.5602
+      }
+    ]
+  },
+  "dateline_share": {
+    "REAL": 99.21,
+    "FAKE": 0.04
+  }
+}

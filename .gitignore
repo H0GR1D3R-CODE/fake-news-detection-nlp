@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Raw dataset (large; download via setup_data.py)
+data/*.csv
+
+# Large trained-model artifacts (regenerate via train.py)
+artifacts/models/
+artifacts/corpus_cache.joblib
+
+# Vendored binaries (downloaded, not source)
+bin/*.exe
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.log
+
+# Claude Code local tool settings (not part of the project)
+.claude/
+
+# Run logs
+artifacts/logs/

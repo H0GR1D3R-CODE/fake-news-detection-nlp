@@ -1,0 +1,114 @@
+{
+  "sample_size": 15000,
+  "gap1_contextual_understanding": {
+    "sample_size": 15000,
+    "conditions": [
+      {
+        "accuracy": 0.9847,
+        "f1": 0.9829,
+        "features": 60000,
+        "condition": "Word TF-IDF only (base paper)",
+        "delta": 0.0
+      },
+      {
+        "accuracy": 0.996,
+        "f1": 0.9956,
+        "features": 100000,
+        "condition": "+ character n-grams",
+        "delta": 0.0113
+      },
+      {
+        "accuracy": 0.994,
+        "f1": 0.9933,
+        "features": 100200,
+        "condition": "+ LSA semantic vectors",
+        "delta": 0.0093
+      },
+      {
+        "accuracy": 0.9943,
+        "f1": 0.9937,
+        "features": 100214,
+        "condition": "+ stylometric features (full)",
+        "delta": 0.0096
+      }
+    ],
+    "gain": 0.0096
+  },
+  "gap2_source_leakage": {
+    "sample_size": 15000,
+    "marker_share": {
+      "REAL": 99.17,
+      "FAKE": 0.06
+    },
+    "with_artifacts": {
+      "accuracy": 0.9943,
+      "f1": 0.9937,
+      "features": 100214
+    },
+    "stripped": {
+      "accuracy": 0.9907,
+      "f1": 0.9896,
+      "features": 100214
+    },
+    "accuracy_drop": 0.0036
+  },
+  "gap2_temporal": {
+    "available": true,
+    "cutoff": "2017-10-17",
+    "train_size": 12001,
+    "test_size": 2999,
+    "random_split": {
+      "accuracy": 0.9903,
+      "f1": 0.9892,
+      "features": 100214
+    },
+    "chronological": {
+      "accuracy": 0.993,
+      "f1": 0.9699,
+      "features": 100214
+    },
+    "accuracy_drop": -0.0027
+  },
+  "gap2_domain_transfer": {
+    "note": "subject and label are coupled in this dataset; recall on the held-out class is reported instead of accuracy",
+    "domains": [
+      {
+        "subject": "politicsNews",
+        "articles": 4414,
+        "class": "REAL",
+        "recall": 0.4545,
+        "majority_baseline": 1.0
+      },
+      {
+        "subject": "worldnews",
+        "articles": 3810,
+        "class": "REAL",
+        "recall": 0.9194,
+        "majority_baseline": 1.0
+      },
+      {
+        "subject": "News",
+        "articles": 3539,
+        "class": "FAKE",
+        "recall": 0.9749,
+        "majority_baseline": 1.0
+      },
+      {
+        "subject": "politics",
+        "articles": 2488,
+        "class": "FAKE",
+        "recall": 0.8895,
+        "majority_baseline": 1.0
+      }
+    ],
+    "mean_recall": 0.8096,
+    "worst": {
+      "subject": "politicsNews",
+      "articles": 4414,
+      "class": "REAL",
+      "recall": 0.4545,
+      "majority_baseline": 1.0
+    }
+  },
+  "elapsed_seconds": 1081.2
+}

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veritas · A Natural Language Forensics Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,700;1,9..144,800&family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128465;&#65039;</text></svg>">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"></div>
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
+
+<!-- ─────────────────────────────── side rail ─────────────────────────────── -->
+<aside class="rail">
+  <div class="rail-brand">
+    <span class="mark">V</span>
+    <span class="wordmark">Veritas<small>Forensics Desk</small></span>
+  </div>
+  <nav class="rail-nav" id="railNav">
+    <a href="#overview" data-target="overview"><span class="idx">01</span><span>Front Page</span></a>
+    <a href="#analyzer" data-target="analyzer"><span class="idx">02</span><span>Examine a Story</span></a>
+    <a href="#pipeline" data-target="pipeline"><span class="idx">03</span><span>How It Reads</span></a>
+    <a href="#models"   data-target="models"><span class="idx">04</span><span>The Lab</span></a>
+    <a href="#gaps"     data-target="gaps"><span class="idx">05</span><span>Open Questions</span></a>
+    <a href="#dataset"  data-target="dataset"><span class="idx">06</span><span>The Archive</span></a>
+    <a href="#batch"    data-target="batch"><span class="idx">07</span><span>The Wire</span></a>
+    <a href="#method"   data-target="method"><span class="idx">08</span><span>Style Guide</span></a>
+  </nav>
+  <div class="rail-foot">
+    <div class="dot {{ 'ok' if ready else 'bad' }}"></div>
+    <span>{{ 'On the wire' if ready else 'Desk closed' }}</span>
+  </div>
+</aside>
+
+<button class="rail-toggle" id="railToggle" aria-label="Menu"><span></span></button>
+
+<main>
+
+<!-- ─────────────────────────────── overview ─────────────────────────────── -->
+<section id="overview" class="sec hero">
+
+  <div class="ledger-bar reveal">
+    <span>Vol. I &middot; Case&nbsp;No.&nbsp;{{ meta.subject_code }}</span>
+    <span><b>{{ meta.university }}</b></span>
+    <span>{{ meta.department }}</span>
+  </div>
+
+  {% if ready %}
+  <div class="ticker reveal" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-item">Loading the wire&hellip;</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="hero-inner">
+    <header class="masthead reveal">
+      <div class="masthead-name">Veritas</div>
+      <div class="masthead-tag">A Natural Language Forensics Desk — {{ meta.subject }}</div>
+      <div class="masthead-rule"></div>
+    </header>
+
+    <div class="eyebrow reveal">
+      <span class="pulse"></span> End Semester Project &middot; Implementation Desk
+    </div>
+
+    <h1 class="reveal" id="heroHeadline">
+      A machine that reads the news the way an editor does —<br>
+      word by word, circling <em>what doesn't add up</em>.
+    </h1>
+
+    <p class="lede reveal">
+      Paste any article below and three trained examiners cast an independent verdict.
+      Disagree with the panel? Open the evidence file — every flagged phrase is annotated
+      in the margin, exactly like a copy editor's red pen.
+    </p>
+
+    <div class="chips reveal">
+      <span class="chip"><b>{{ meta.student }}</b> {{ meta.reg }}</span>
+      <span class="chip"><b>{{ meta.partner }}</b> {{ meta.partner_reg }}</span>
+      <span class="chip">Guide: {{ meta.faculty }}</span>
+      <span class="chip subtle">{{ meta.university }}</span>
+    </div>
+
+    {% if ready %}
+    <div class="kpi-row reveal">
+      <div class="kpi">
+        <div class="kpi-val"><span class="count" data-to="{{ (status.accuracy * 100) | round(2) }}" data-dec="2">0</span><i>%</i></div>
+        <div class="kpi-key">Test accuracy</div>
+        <div class="kpi-sub">held-out split</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val"><span class="count" data-to="{{ (status.f1 * 100) | round(2) }}" data-dec="2">0</span><i>%</i></div>
+        <div class="kpi-key">F1 score</div>
+        <div class="kpi-sub">fake class</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val"><span class="count" data-to="{{ status.trained_on }}" data-dec="0">0</span></div>
+        <div class="kpi-key">Articles on file</div>
+        <div class="kpi-sub">ISOT corpus</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val"><span class="count" data-to="{{ status.features.total_features }}" data-dec="0">0</span></div>
+        <div class="kpi-key">Signals read</div>
+        <div class="kpi-sub">TF-IDF + LSA + style</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="notice reveal">
+      <strong>The desk is not staffed yet.</strong>
+      Run <code>python setup_data.py</code> then <code>python train.py</code>,
+      and refresh this page.
+      {% if status.error %}<span class="err">{{ status.error }}</span>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="hero-cta reveal">
+      <a href="#analyzer" class="btn primary">Examine an article</a>
+      <a href="#method" class="btn ghost">Read the style guide</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── analyzer ─────────────────────────────── -->
+<section id="analyzer" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit A</span>
+    <h2>Examine a Story</h2>
+    <p>Paste a news article below. Three trained examiners vote independently, and the
+       evidence file shows the exact phrasing that swayed the verdict.</p>
+  </header>
+
+  <div class="analyzer reveal">
+    <div class="editor card">
+      <div class="editor-top">
+        <span class="lbl">Submitted copy</span>
+        <div class="sample-chips" id="sampleChips">
+          <button class="mini" data-sample="REAL">Pull a genuine clipping</button>
+          <button class="mini" data-sample="FAKE">Pull a fake clipping</button>
+          <button class="mini ghost" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <textarea id="articleInput" spellcheck="false"
+        placeholder="Paste the headline and body of a news article here…&#10;&#10;Tip: press Ctrl + Enter to send it to the desk."></textarea>
+      <div class="editor-foot">
+        <span id="charCount" class="muted">0 characters · 0 words</span>
+        <button class="btn primary" id="analyzeBtn" {% if not ready %}disabled{% endif %}>
+          <span class="btn-label">Send to the desk</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="verdict card" id="verdictCard">
+      <div class="verdict-empty" id="verdictEmpty">
+        <svg class="ink-sketch" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+          <rect x="12" y="8" width="46" height="60" rx="2" stroke="currentColor" stroke-width="2"/>
+          <line x1="20" y1="22" x2="50" y2="22" stroke="currentColor" stroke-width="2"/>
+          <line x1="20" y1="32" x2="50" y2="32" stroke="currentColor" stroke-width="2"/>
+          <line x1="20" y1="42" x2="40" y2="42" stroke="currentColor" stroke-width="2"/>
+          <line x1="20" y1="52" x2="46" y2="52" stroke="currentColor" stroke-width="2"/>
+          <circle cx="65" cy="60" r="15" stroke="currentColor" stroke-width="2.4"/>
+          <line x1="76" y1="71" x2="88" y2="83" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <p>Awaiting a story</p>
+        <small>The verdict, examiner panel and evidence appear here.</small>
+      </div>
+
+      <div class="verdict-body" id="verdictBody" hidden>
+        <div class="gauge-wrap">
+          <div class="stamp" id="verdictStamp">
+            <div class="gauge-centre">
+              <div class="verdict-word" id="verdictWord">—</div>
+              <div class="verdict-conf"><span id="verdictConf">0</span><i>% certainty</i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="consensus" id="consensus"></div>
+
+        <div class="pulls">
+          <div class="pull-bar" id="pullBar"><i id="pullFake"></i></div>
+          <div class="pull-legend">
+            <span><b class="sw fake"></b> fake-leaning evidence <em id="pullFakeVal">0%</em></span>
+            <span><b class="sw real"></b> real-leaning evidence <em id="pullRealVal">0%</em></span>
+          </div>
+        </div>
+
+        <div class="latency muted" id="latency"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="evidence card reveal" id="evidenceCard" hidden>
+    <div class="evidence-head">
+      <div>
+        <h3>The Evidence File</h3>
+        <p class="muted" id="evidenceSub">Words weighted by their contribution to the verdict</p>
+      </div>
+      <div class="seg" id="evidenceToggle">
+        <button class="on" data-view="text">Marked-up copy</button>
+        <button data-view="terms">Ranked terms</button>
+      </div>
+    </div>
+    <div class="evidence-body">
+      <div id="highlightView" class="highlight"></div>
+      <div id="marginNotes" class="margin-notes"></div>
+      <div id="termsView" class="terms" hidden></div>
+    </div>
+    <div class="evidence-key muted">
+      <span><b class="sw fake"></b> reads as fabricated</span>
+      <span><b class="sw real"></b> reads as genuine</span>
+      <span>Intensity &prop; |tf-idf &times; coefficient|</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── pipeline ─────────────────────────────── -->
+<section id="pipeline" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit B</span>
+    <h2>How It Reads</h2>
+    <p>The eight steps from the proposal, running live on the article you just submitted.
+       Every panel shows real output — nothing here is illustrative.</p>
+  </header>
+
+  <div class="stepper reveal" id="stepper">
+    <div class="stepper-line"><i id="stepperFill"></i></div>
+    <div class="stepper-nodes" id="stepperNodes"></div>
+  </div>
+
+  <div class="stage card reveal" id="stagePanel">
+    <div class="stage-empty" id="stageEmpty">
+      <svg class="ink-sketch" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <circle cx="14" cy="48" r="6" stroke="currentColor" stroke-width="2"/>
+        <circle cx="48" cy="48" r="6" stroke="currentColor" stroke-width="2"/>
+        <circle cx="82" cy="48" r="6" stroke="currentColor" stroke-width="2"/>
+        <line x1="21" y1="48" x2="41" y2="48" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+        <line x1="55" y1="48" x2="75" y2="48" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+      </svg>
+      <p>Submit a story to walk the desk through its process.</p>
+      <small>Each stage will show the actual intermediate output for that text.</small>
+    </div>
+    <div id="stageBody" hidden></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── model lab ─────────────────────────────── -->
+<section id="models" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit C</span>
+    <h2>The Lab</h2>
+    <p>The three algorithms named in the proposal, plus a panel verdict, measured on the
+       same held-out test set.</p>
+  </header>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>Classification metrics</h3>
+      <p class="muted">Accuracy, precision, recall and F1 for every examiner</p>
+      <div id="metricBars" class="chart-host"></div>
+    </div>
+    <div class="card">
+      <h3>ROC curves</h3>
+      <p class="muted">True positive rate against false positive rate</p>
+      <div id="rocChart" class="chart-host"></div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <h3>Results table</h3>
+    <p class="muted">Step 8 of the proposed methodology</p>
+    <div class="table-scroll"><table class="data" id="metricTable"></table></div>
+  </div>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>Confusion matrices</h3>
+      <p class="muted">Rows are actual, columns are predicted</p>
+      <div id="confusionHost" class="cm-host"></div>
+    </div>
+    <div class="card">
+      <h3>Cross validation</h3>
+      <p class="muted">Stratified 5-fold on the full corpus</p>
+      <div id="cvHost" class="chart-host"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── gaps ─────────────────────────────── -->
+<section id="gaps" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit D</span>
+    <h2>Open Questions</h2>
+    <p>The two gaps identified in the ESE-1 literature review, turned into experiments you
+       can actually read numbers off.</p>
+  </header>
+
+  <div class="card gap-card reveal" id="gap1Card">
+    <div class="gap-tag">Gap 1</div>
+    <h3>Limited contextual understanding</h3>
+    <p class="muted">
+      Bag-of-words models score on keyword frequency and miss phrasing, tone and sarcasm. We
+      add bigrams, character n-grams, LSA semantic vectors and 14 stylometric features, then
+      switch each block off to see what it was worth.
+    </p>
+    <div id="gap1Chart" class="chart-host"></div>
+    <div id="gap1Note" class="callout"></div>
+  </div>
+
+  <div class="card gap-card reveal" id="gap2Card">
+    <div class="gap-tag warn">Gap 2</div>
+    <h3>Poor generalisation across domains</h3>
+    <p class="muted">
+      Three probes: does the model survive without its favourite shortcut, does it hold up
+      over time, and does it recognise a domain it never saw in training?
+    </p>
+    <div class="gap-grid">
+      <div class="probe" id="probeLeak">
+        <h4>Source leakage</h4>
+        <div class="probe-body"></div>
+      </div>
+      <div class="probe" id="probeTime">
+        <h4>Temporal shift</h4>
+        <div class="probe-body"></div>
+      </div>
+    </div>
+    <div id="domainHost"></div>
+    <div id="gap2Note" class="callout warn"></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── dataset ─────────────────────────────── -->
+<section id="dataset" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit E</span>
+    <h2>The Archive</h2>
+    <p>The ISOT "Fake and Real News" corpus — 44,898 articles from Kaggle,
+       as specified in the proposal.</p>
+  </header>
+
+  <div class="grid-3 reveal">
+    <div class="card">
+      <h3>Class balance</h3>
+      <div id="donutHost" class="chart-host small"></div>
+    </div>
+    <div class="card">
+      <h3>Subject distribution</h3>
+      <div id="subjectHost" class="chart-host small"></div>
+    </div>
+    <div class="card">
+      <h3>Article length</h3>
+      <div id="lengthHost" class="chart-host small"></div>
+    </div>
+  </div>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>Strongest fake indicators</h3>
+      <p class="muted">Largest positive logistic-regression weights</p>
+      <div id="cloudFake" class="cloud"></div>
+    </div>
+    <div class="card">
+      <h3>Strongest genuine indicators</h3>
+      <p class="muted">Largest negative weights</p>
+      <div id="cloudReal" class="cloud"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── batch ─────────────────────────────── -->
+<section id="batch" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit F</span>
+    <h2>The Wire</h2>
+    <p>Run many stories through the desk at once — drop in a CSV, or paste one article per line.</p>
+  </header>
+
+  <div class="grid-2 reveal">
+    <div class="card drop" id="dropZone">
+      <input type="file" id="fileInput" accept=".csv,.txt" hidden>
+      <div class="drop-inner">
+        <div class="drop-ico"></div>
+        <h3>Drop a CSV here</h3>
+        <p class="muted">Uses a <code>text</code>, <code>content</code> or
+           <code>title</code> column if it finds one, otherwise column&nbsp;1.
+           Up to 200 rows.</p>
+        <button class="btn ghost" id="browseBtn">Choose a file</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Or paste articles</h3>
+      <p class="muted">One per line</p>
+      <textarea id="batchInput" class="batch-text" spellcheck="false"
+        placeholder="First article…&#10;Second article…"></textarea>
+      <button class="btn primary wide" id="batchBtn" {% if not ready %}disabled{% endif %}>
+        <span class="btn-label">Run the wire</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card reveal" id="batchResults" hidden>
+    <div class="evidence-head">
+      <div>
+        <h3>Wire report</h3>
+        <p class="muted" id="batchSummary"></p>
+      </div>
+      <button class="btn ghost" id="exportBtn">Download CSV</button>
+    </div>
+    <div class="table-scroll"><table class="data" id="batchTable"></table></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── methodology ─────────────────────────────── -->
+<section id="method" class="sec">
+  <header class="sec-head reveal">
+    <span class="sec-no">Exhibit G</span>
+    <h2>Style Guide &amp; Method</h2>
+    <p>Every newsroom runs on a style guide. Here is ours — the eight rules the desk
+       follows, and the file that enforces each one.</p>
+  </header>
+
+  <div class="method-list reveal">
+    <div class="method-row"><span class="mno">1</span><div><h4>Data Collection</h4><p>ISOT corpus loaded, de-duplicated and labelled.</p></div><code>src/data_loader.py</code></div>
+    <div class="method-row"><span class="mno">2</span><div><h4>Data Preprocessing</h4><p>Lowercasing, URL/HTML stripping, punctuation and stop-word removal.</p></div><code>src/preprocessing.py</code></div>
+    <div class="method-row"><span class="mno">3</span><div><h4>Tokenization</h4><p>NLTK <code>word_tokenize</code>, with a regex fallback when corpora are unavailable.</p></div><code>src/preprocessing.py</code></div>
+    <div class="method-row"><span class="mno">4</span><div><h4>Stemming &amp; Lemmatization</h4><p>Porter stemmer and WordNet lemmatiser, both shown in the pipeline trace.</p></div><code>src/preprocessing.py</code></div>
+    <div class="method-row"><span class="mno">5</span><div><h4>Feature Extraction</h4><p>TF-IDF word and character n-grams, LSA vectors, 14 stylometric features.</p></div><code>src/features.py</code></div>
+    <div class="method-row"><span class="mno">6</span><div><h4>Model Training</h4><p>Logistic Regression, calibrated Linear SVM, Random Forest.</p></div><code>src/models.py</code></div>
+    <div class="method-row"><span class="mno">7</span><div><h4>Classification</h4><p>Soft voting across the three calibrated classifiers.</p></div><code>src/inference.py</code></div>
+    <div class="method-row"><span class="mno">8</span><div><h4>Performance Evaluation</h4><p>Accuracy, precision, recall, F1, ROC-AUC and 5-fold cross validation.</p></div><code>src/evaluate.py</code></div>
+  </div>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>Wire service</h3>
+      <p class="cite">S. Gilda, <em>"Evaluating Machine Learning Algorithms for Fake News
+         Detection"</em>, IEEE Conference Proceedings, 2017.</p>
+      <p class="muted">This project reproduces Gilda's comparison of Logistic Regression,
+         SVM and tree-based classifiers, then extends it with the contextual feature
+         blocks and generalisation experiments described above.</p>
+    </div>
+    <div class="card">
+      <h3>Masthead facts</h3>
+      <div class="kv" id="runtimeInfo"></div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div>
+      <strong>{{ meta.student }}</strong> ({{ meta.reg }}) &amp;
+      <strong>{{ meta.partner }}</strong> ({{ meta.partner_reg }})<br>
+      {{ meta.department }}, {{ meta.university }}
+    </div>
+    <div class="foot-right">
+      {{ meta.subject }} — {{ meta.subject_code }}<br>
+      Submitted to {{ meta.faculty }}
+    </div>
+  </footer>
+</section>
+
+</main>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script>window.APP_READY = {{ 'true' if ready else 'false' }};</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
