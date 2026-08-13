@@ -25,8 +25,15 @@ METRICS_FILE = ARTIFACT_DIR / "metrics.json"
 DATASET_STATS_FILE = ARTIFACT_DIR / "dataset_stats.json"
 GAP_FILE = ARTIFACT_DIR / "gap_analysis.json"
 
+# Best-effort: these directories already exist wherever the trained
+# artifacts ship from. Creating them is only needed for a fresh local
+# checkout running setup_data.py/train.py, and must not crash the app on
+# a read-only deployment filesystem (e.g. serverless hosts).
 for _d in (DATA_DIR, ARTIFACT_DIR, MODEL_DIR):
-    _d.mkdir(parents=True, exist_ok=True)
+    try:
+        _d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
 
 # -------------------------------------------------------------- dataset ----
 

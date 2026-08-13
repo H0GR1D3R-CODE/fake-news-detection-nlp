@@ -29,3 +29,6 @@ Thumbs.db
 
 # Run logs
 artifacts/logs/
+
+.vercel
+.env*
