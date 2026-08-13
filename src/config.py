@@ -5,6 +5,7 @@ Everything that we might want to tweak while experimenting lives here so we
 don't have to hunt through the other modules.
 """
 
+import os
 from pathlib import Path
 
 # ---------------------------------------------------------------- paths ----
@@ -104,8 +105,8 @@ EXPLAINER_MODEL = "logistic_regression"
 
 # ---------------------------------------------------------------- server ----
 
-HOST = "127.0.0.1"
-PORT = 5000
+HOST = os.environ.get("HOST", "127.0.0.1")
+PORT = int(os.environ.get("PORT", 5000))
 
 PROJECT_TITLE = "Fake News Detection using Natural Language Processing and Machine Learning"
 STUDENT_NAME = "Nebin Stanly"

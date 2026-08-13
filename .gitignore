@@ -11,8 +11,9 @@ node_modules/
 # Raw dataset (large; download via setup_data.py)
 data/*.csv
 
-# Large trained-model artifacts (regenerate via train.py)
-artifacts/models/
+# Trained models ARE committed (artifacts/models/) so the hosted app can
+# serve inference without retraining on the host. Only the training-time
+# cache is excluded (regenerate via train.py).
 artifacts/corpus_cache.joblib
 
 # Vendored binaries (downloaded, not source)
