@@ -214,7 +214,18 @@ def gap_analysis():
 
 @app.route("/api/samples")
 def samples():
-    """Two real articles from the dataset, for the demo buttons."""
+    """A few real/fake articles for the demo buttons and the wire ticker.
+
+    Reads a small pre-extracted snapshot (artifacts/sample_articles.json)
+    rather than the raw dataset CSVs, since those are excluded from the
+    deployed bundle (~110MB, not needed for inference) and wouldn't exist
+    on a hosted server that only ships trained artifacts.
+    """
+    if config.SAMPLE_ARTICLES_FILE.exists():
+        with open(config.SAMPLE_ARTICLES_FILE, encoding="utf-8") as handle:
+            return jsonify(json.load(handle))
+
+    # Local dev fallback: pull fresh samples straight from the CSVs if present.
     try:
         import pandas as pd
 

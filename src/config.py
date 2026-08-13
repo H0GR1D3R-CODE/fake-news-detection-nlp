@@ -24,6 +24,7 @@ VECTORISER_FILE = MODEL_DIR / "feature_pipeline.joblib"
 METRICS_FILE = ARTIFACT_DIR / "metrics.json"
 DATASET_STATS_FILE = ARTIFACT_DIR / "dataset_stats.json"
 GAP_FILE = ARTIFACT_DIR / "gap_analysis.json"
+SAMPLE_ARTICLES_FILE = ARTIFACT_DIR / "sample_articles.json"
 
 # Best-effort: these directories already exist wherever the trained
 # artifacts ship from. Creating them is only needed for a fresh local
