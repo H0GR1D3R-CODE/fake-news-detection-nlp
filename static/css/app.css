@@ -202,7 +202,7 @@ main{margin-left:var(--rail);padding:0 clamp(20px,4vw,68px) 90px;max-width:1440p
   padding:9px 0;margin:2px 0 30px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .ticker-track{display:flex;gap:46px;white-space:nowrap;width:max-content;
-  animation:tickerScroll 42s linear infinite}
+  animation:tickerScroll 130s linear infinite}
 .ticker:hover .ticker-track{animation-play-state:paused}
 @keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .ticker-item{font-family:var(--mono);font-size:11px;color:var(--ink-soft);

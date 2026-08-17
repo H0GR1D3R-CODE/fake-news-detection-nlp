@@ -262,7 +262,7 @@ def samples():
 
 
 _LIVE_SCORED_CACHE: dict = {"items": [], "scored_at": 0.0}
-_LIVE_CACHE_TTL = 600  # seconds - matches src.live_news's own fetch cache
+_LIVE_CACHE_TTL = 300  # seconds - matches src.live_news's own fetch cache
 _LIVE_SCORE_LIMIT = 4  # headlines to run through the classifier per request
 _LIVE_SCORE_BUDGET = 3.0  # seconds - stop scoring and return what we have.
 # Measured on Vercel: get_service() ~2.3s cold, each analyse() call ~1-2.3s
