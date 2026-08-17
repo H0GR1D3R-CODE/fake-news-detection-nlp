@@ -214,38 +214,80 @@ def gap_analysis():
 
 @app.route("/api/samples")
 def samples():
-    """A few real/fake articles for the demo buttons and the wire ticker.
+    """Sample articles for the demo buttons, plus genuinely live headlines
+    for the wire ticker.
 
-    Reads a small pre-extracted snapshot (artifacts/sample_articles.json)
-    rather than the raw dataset CSVs, since those are excluded from the
-    deployed bundle (~110MB, not needed for inference) and wouldn't exist
-    on a hosted server that only ships trained artifacts.
+    `samples` is a wide, topic-diverse pool (28 real + 28 fake, spanning
+    several subjects) drawn from a pre-extracted snapshot
+    (artifacts/sample_articles.json) rather than the raw dataset CSVs,
+    since those are excluded from the deployed bundle (~110MB, not needed
+    for inference) and wouldn't exist on a hosted server that only ships
+    trained artifacts. The frontend picks randomly from this pool rather
+    than always the same one or two entries.
+
+    `live` is a handful of current headlines pulled from a real news feed
+    at request time and run through the trained classifier, so the ticker
+    shows the model's own verdict on news that didn't exist when it was
+    trained - not just a replay of the training set.
     """
     if config.SAMPLE_ARTICLES_FILE.exists():
         with open(config.SAMPLE_ARTICLES_FILE, encoding="utf-8") as handle:
-            return jsonify(json.load(handle))
+            payload = json.load(handle)
+    else:
+        # Local dev fallback: pull fresh samples straight from the CSVs if present.
+        payload = {"samples": []}
+        try:
+            import pandas as pd
 
-    # Local dev fallback: pull fresh samples straight from the CSVs if present.
+            picks = []
+            for path, verdict in ((config.TRUE_CSV, "REAL"), (config.FAKE_CSV, "FAKE")):
+                if not path.exists():
+                    continue
+                frame = pd.read_csv(path, nrows=400)
+                frame = frame[frame["text"].astype(str).str.len().between(900, 3200)]
+                for _, row in frame.head(3).iterrows():
+                    picks.append(
+                        {
+                            "label": verdict,
+                            "title": str(row["title"])[:120],
+                            "text": f"{row['title']} {row['text']}"[:5000],
+                        }
+                    )
+            payload = {"samples": picks}
+        except Exception as exc:
+            payload = {"samples": [], "error": str(exc)}
+
+    payload["live"] = _live_headlines_with_verdicts()
+    return jsonify(payload)
+
+
+def _live_headlines_with_verdicts(limit: int = 8) -> list[dict]:
+    from src.live_news import fetch_live_headlines
+
+    headlines = fetch_live_headlines(limit=limit)
+    if not headlines:
+        return []
+
     try:
-        import pandas as pd
+        service = get_service()
+    except Exception:
+        # No trained models loaded - still show the live headlines, just
+        # without a model verdict attached.
+        return headlines
 
-        picks = []
-        for path, verdict in ((config.TRUE_CSV, "REAL"), (config.FAKE_CSV, "FAKE")):
-            if not path.exists():
-                continue
-            frame = pd.read_csv(path, nrows=400)
-            frame = frame[frame["text"].astype(str).str.len().between(900, 3200)]
-            for _, row in frame.head(3).iterrows():
-                picks.append(
-                    {
-                        "label": verdict,
-                        "title": str(row["title"])[:120],
-                        "text": f"{row['title']} {row['text']}"[:5000],
-                    }
-                )
-        return jsonify({"samples": picks})
-    except Exception as exc:
-        return jsonify({"samples": [], "error": str(exc)})
+    live = []
+    for item in headlines:
+        try:
+            result = service.analyse(item["text"], want_trace=False)
+            item = {
+                **item,
+                "verdict": result["verdict"],
+                "confidence": result["confidence"],
+            }
+        except Exception:
+            pass  # keep the headline even if this one article fails to score
+        live.append(item)
+    return live
 
 
 @app.errorhandler(404)

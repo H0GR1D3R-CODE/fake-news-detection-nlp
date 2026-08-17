@@ -210,6 +210,10 @@ main{margin-left:var(--rail);padding:0 clamp(20px,4vw,68px) 90px;max-width:1440p
 .ticker-item b{font-weight:700;letter-spacing:.04em}
 .ticker-item b.fake{color:var(--red)}
 .ticker-item b.real{color:var(--verified)}
+.ticker-item b.live{display:inline-flex;align-items:center;gap:5px}
+.ticker-item b.live::before{content:'';width:6px;height:6px;border-radius:50%;
+  background:currentColor;animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.25}}
 .ticker-item::after{content:'\2726';color:var(--paper-line);margin-left:38px;font-size:9px}
 
 /* --------------------------------------------------------- loupe cursor --- */

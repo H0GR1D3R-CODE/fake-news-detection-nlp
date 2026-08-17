@@ -13,7 +13,8 @@
     activeStep: 1,
     batch: [],
     samples: { REAL: [], FAKE: [] },
-    sampleIdx: { REAL: 0, FAKE: 0 },
+    lastPick: { REAL: null, FAKE: null },
+    live: [],
   };
 
   /* ---------------------------------------------------------------- util --- */
@@ -403,34 +404,82 @@
     try {
       const data = await api('/api/samples');
       (data.samples || []).forEach(s => state.samples[s.label]?.push(s));
-      populateTicker(data.samples || []);
+      state.live = data.live || [];
+      populateTicker(data.samples || [], state.live);
     } catch { /* the buttons simply stay inert; ticker stays hidden */ }
   }
 
-  // The wire ticker: real dataset headlines run past like a newsroom feed.
-  // Content is duplicated once so the marquee loop has no visible seam.
-  function populateTicker(samples) {
+  // The wire ticker mixes two things: headlines pulled live from a real news
+  // feed just now, tagged with what the model itself thinks of them (not a
+  // canned verdict - genuinely computed on the spot); and a handful of known
+  // fake examples from the training set for contrast, since there's no
+  // equivalent live source of intentionally fabricated news. Content is
+  // duplicated once so the marquee loop has no visible seam.
+  function populateTicker(samples, live) {
     const track = $('#tickerTrack');
-    if (!track || !samples.length) return;
-    const items = samples.map(s => {
-      const cls = s.label === 'FAKE' ? 'fake' : 'real';
-      const tag = s.label === 'FAKE' ? 'FLAGGED' : 'VERIFIED';
-      return `<span class="ticker-item"><b class="${cls}">${tag}</b>${esc(s.title)}</span>`;
-    }).join('');
-    track.innerHTML = items + items;
+    if (!track) return;
+
+    const liveItems = (live || []).map(item => {
+      const cls = item.verdict === 'FAKE' ? 'fake' : 'real';
+      const tag = `LIVE · ${item.verdict || '…'}`;
+      return `<span class="ticker-item"><b class="live ${cls}">${tag}</b>${esc(item.title)}</span>`;
+    });
+
+    const fakeHistorical = samples.filter(s => s.label === 'FAKE').slice(0, 10).map(s =>
+      `<span class="ticker-item"><b class="fake">FLAGGED</b>${esc(s.title)}</span>`
+    );
+
+    const merged = [...liveItems, ...fakeHistorical];
+    if (!merged.length) return;
+
+    // Interleave rather than blocking live/historical into two runs.
+    const shuffled = merged
+      .map(html => [Math.random(), html])
+      .sort((a, b) => a[0] - b[0])
+      .map(pair => pair[1]);
+
+    track.innerHTML = shuffled.join('') + shuffled.join('');
+  }
+
+  // Random, not round-robin - and never the same article twice in a row,
+  // so repeated clicks actually feel like pulling from a wire service
+  // rather than replaying one fixed default.
+  function randomPick(kind) {
+    const pool = state.samples[kind];
+    if (!pool || !pool.length) return null;
+    if (pool.length === 1) return pool[0];
+    let pick;
+    do {
+      pick = pool[Math.floor(Math.random() * pool.length)];
+    } while (pick === state.lastPick[kind]);
+    state.lastPick[kind] = pick;
+    return pick;
   }
 
   $$('#sampleChips [data-sample]').forEach(btn => {
     btn.addEventListener('click', () => {
       const kind = btn.dataset.sample;
-      const pool = state.samples[kind];
-      if (!pool || !pool.length) { toast('Sample articles are unavailable.', 'err'); return; }
-      const pick = pool[state.sampleIdx[kind] % pool.length];
-      state.sampleIdx[kind]++;
+
+      // A genuine-clipping pull has a real chance of surfacing an actual
+      // live headline instead of a historical dataset row - there's no
+      // equivalent for "fake", since fabricating a live example wouldn't
+      // be honest.
+      if (kind === 'REAL' && state.live.length && Math.random() < 0.4) {
+        const pick = state.live[Math.floor(Math.random() * state.live.length)];
+        input.value = pick.text;
+        updateCount();
+        input.scrollTop = 0;
+        toast(`Loaded a live headline from ${pick.source || 'the wire'} just now`);
+        return;
+      }
+
+      const pick = randomPick(kind);
+      if (!pick) { toast('Sample articles are unavailable.', 'err'); return; }
       input.value = pick.text;
       updateCount();
       input.scrollTop = 0;
-      toast(`Loaded a ${kind.toLowerCase()} article from the dataset`);
+      const subject = pick.subject ? ` (${pick.subject})` : '';
+      toast(`Loaded a ${kind.toLowerCase()} article from the dataset${subject}`);
     });
   });
 
