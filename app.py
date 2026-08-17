@@ -263,8 +263,13 @@ def samples():
 
 _LIVE_SCORED_CACHE: dict = {"items": [], "scored_at": 0.0}
 _LIVE_CACHE_TTL = 600  # seconds - matches src.live_news's own fetch cache
-_LIVE_SCORE_LIMIT = 5  # headlines to run through the classifier per request
-_LIVE_SCORE_BUDGET = 5.0  # seconds - stop scoring and return what we have
+_LIVE_SCORE_LIMIT = 4  # headlines to run through the classifier per request
+_LIVE_SCORE_BUDGET = 3.0  # seconds - stop scoring and return what we have.
+# Measured on Vercel: get_service() ~2.3s cold, each analyse() call ~1-2.3s
+# for a real headline's worth of text (Hobby-tier CPU, not a local dev box).
+# Worst case here is ~2.3 + 3.0 + fetch ≈ 5.5s, well inside the 10s hard
+# limit on serverless hosts - the first version of this used no budget at
+# all and came in at ~27s, which would have timed out for real visitors.
 
 
 def _live_headlines_with_verdicts() -> list[dict]:
