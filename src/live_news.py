@@ -16,7 +16,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 
-FEED_URL = "http://feeds.bbci.co.uk/news/rss.xml"
+FEED_URL = "https://feeds.bbci.co.uk/news/rss.xml"
 FETCH_TIMEOUT = 4  # seconds - the ticker must never hang the page on a slow feed
 CACHE_TTL = 600  # seconds; headlines don't need to be fresher than this
 
