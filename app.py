@@ -261,33 +261,58 @@ def samples():
     return jsonify(payload)
 
 
-def _live_headlines_with_verdicts(limit: int = 8) -> list[dict]:
+_LIVE_SCORED_CACHE: dict = {"items": [], "scored_at": 0.0}
+_LIVE_CACHE_TTL = 600  # seconds - matches src.live_news's own fetch cache
+_LIVE_SCORE_LIMIT = 5  # headlines to run through the classifier per request
+_LIVE_SCORE_BUDGET = 5.0  # seconds - stop scoring and return what we have
+
+
+def _live_headlines_with_verdicts() -> list[dict]:
+    import sys
+    import time
+
     from src.live_news import fetch_live_headlines
 
-    headlines = fetch_live_headlines(limit=limit)
+    t0 = time.perf_counter()
+    now = time.time()
+    if _LIVE_SCORED_CACHE["items"] and now - _LIVE_SCORED_CACHE["scored_at"] < _LIVE_CACHE_TTL:
+        print(f"[live] cache hit, {time.perf_counter() - t0:.2f}s", file=sys.stderr)
+        return _LIVE_SCORED_CACHE["items"]
+
+    headlines = fetch_live_headlines(limit=_LIVE_SCORE_LIMIT)
+    t1 = time.perf_counter()
+    print(f"[live] fetch: {t1 - t0:.2f}s, got {len(headlines)} headlines", file=sys.stderr)
     if not headlines:
-        return []
+        return _LIVE_SCORED_CACHE["items"]  # stale-but-scored beats nothing
 
     try:
         service = get_service()
-    except Exception:
-        # No trained models loaded - still show the live headlines, just
-        # without a model verdict attached.
-        return headlines
+    except Exception as exc:
+        print(f"[live] get_service failed: {exc}", file=sys.stderr)
+        return headlines  # no trained models loaded; show headlines unscored
+    t2 = time.perf_counter()
+    print(f"[live] get_service: {t2 - t1:.2f}s", file=sys.stderr)
 
+    started = time.perf_counter()
     live = []
     for item in headlines:
+        if time.perf_counter() - started > _LIVE_SCORE_BUDGET:
+            print("[live] scoring budget exceeded, stopping early", file=sys.stderr)
+            break  # a slow classifier pass must never make this endpoint time out
+        item_t0 = time.perf_counter()
         try:
             result = service.analyse(item["text"], want_trace=False)
-            item = {
-                **item,
-                "verdict": result["verdict"],
-                "confidence": result["confidence"],
-            }
-        except Exception:
-            pass  # keep the headline even if this one article fails to score
+            item = {**item, "verdict": result["verdict"], "confidence": result["confidence"]}
+        except Exception as exc:
+            print(f"[live] analyse failed: {exc}", file=sys.stderr)
+        print(f"[live] scored 1 item: {time.perf_counter() - item_t0:.2f}s", file=sys.stderr)
         live.append(item)
-    return live
+    print(f"[live] total scoring: {time.perf_counter() - t2:.2f}s | grand total: {time.perf_counter() - t0:.2f}s", file=sys.stderr)
+
+    if live:
+        _LIVE_SCORED_CACHE["items"] = live
+        _LIVE_SCORED_CACHE["scored_at"] = now
+    return live or _LIVE_SCORED_CACHE["items"]
 
 
 @app.errorhandler(404)
